@@ -9,7 +9,7 @@
   nixpkgs.overlays = [
     (import ../../overlays/openbsd.nix)
   ];
-  nix.enable = false;
+  nixpkgs.overrideNix = false;
   boot.kernel.package = pkgs.openbsd.sys;
 
   boot.loader.stand-openbsd.enable = true;
