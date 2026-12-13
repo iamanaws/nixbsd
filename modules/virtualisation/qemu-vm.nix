@@ -16,7 +16,10 @@ with lib;
 
 let
 
-  makedev-mtree = pkgs.openbsd.callPackage ../../lib/openbsd-makedev-mtree.nix { };
+  makedev-mtree = pkgs.openbsd.callPackage ../../lib/openbsd-makedev-mtree.nix {
+    # Build the target script with a shell that runs on the image builder.
+    makedev = pkgs.openbsd.makedev.override { runtimeShell = pkgs.buildPackages.runtimeShell; };
+  };
 
   qemu-common = import ../../lib/qemu-common.nix { inherit lib pkgs; };
 
