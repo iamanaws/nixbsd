@@ -312,6 +312,21 @@ in
 
   openbsd = prev.openbsd.overrideScope (
     openbsdFinal: openbsdPrev: {
+      su = openbsdPrev.su.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          # Check wheel membership by name: NixBSD reserves gid 0 for root.
+          substituteInPlace "$BSDSRCDIR/usr.bin/su/su.c" \
+            --replace-fail 'getgrgid(0)' 'getgrnam("wheel")'
+          # The auth helper symlinks into /run/wrappers, outside the unveiled directory.
+          substituteInPlace "$BSDSRCDIR/usr.bin/su/su.c" \
+            --replace-fail \
+              'auth_verify(as, style, NULL, lc->lc_class, (char *)NULL);' \
+              'if (unveil(_PATH_AUTHPROGDIR "/login_passwd", "x") == -1)
+                   err(1, "unveil login_passwd");
+               auth_verify(as, style, NULL, lc->lc_class, (char *)NULL);'
+        '';
+      });
+
       rc = openbsdPrev.rc.overrideAttrs (old: {
         # NixBSD runtime integration.
         postPatch = (old.postPatch or "") + ''
@@ -320,6 +335,14 @@ in
             --replace-fail 'stat -qf %Hr,%Lr' '${openbsdFinal.stat}/bin/stat -qf %Hr,%Lr' \
             --replace-fail 'proto icmp6' 'proto 58' \
             --replace-fail 'proto carp' 'proto 112'
+          substituteInPlace "$BSDSRCDIR/etc/rc.d/rc.subr" \
+            --replace-fail \
+              'local _rcexec="su -fl -c ''${daemon_class} -s /bin/sh ''${daemon_user} -c"' \
+              'local _rcexec="${openbsdFinal.su}/bin/su -fl -c ''${daemon_class} -s ${final.runtimeShell} ''${daemon_user} -c"' \
+            --replace-fail '"''${_set_monitor}; \' \
+              '"''${_set_monitor}; ''${nixbsd_environment:-:}; \' \
+            --replace-fail '"$(id -R)"' '"$(${openbsdFinal.id}/bin/id -R)"' \
+            --replace-fail '"$(id -u)"' '"$(${openbsdFinal.id}/bin/id -u)"'
         '';
       });
 
