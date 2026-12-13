@@ -26,6 +26,7 @@ in
   "${extPath}/programs/less.nix"
   "${extPath}/programs/nano.nix"
   "${extPath}/programs/neovim.nix"
+  "${extPath}/programs/nushell.nix"
   "${extPath}/programs/vim.nix"
   "${extPath}/programs/xwayland.nix"
   "${extPath}/programs/zsh/oh-my-zsh.nix"
@@ -36,7 +37,10 @@ in
   "${extPath}/security/ca.nix"
   "${extPath}/system/activation/activatable-system.nix"
   "${extPath}/system/activation/specialisation.nix"
-  "${extPath}/system/boot/loader/efi.nix"
+  # Only the EFI options are portable. The random seed service uses systemd.
+  ({ config, lib, ... }: {
+    inherit (import "${extPath}/system/boot/loader/efi.nix" { inherit config lib; }) options;
+  })
   "${extPath}/system/etc/etc.nix"
   ./nixos-compat.nix
   ./config/resolvconf.nix

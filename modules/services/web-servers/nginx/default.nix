@@ -161,7 +161,7 @@ let
   '';
 
   configFile =
-    (if cfg.validateConfigFile then pkgs.writers.writeNginxConfig else pkgs.writeText) "nginx.conf"
+    (if cfg.validateConfigFile then pkgs.writers.writeNginxConfig { } else pkgs.writeText) "nginx.conf"
       ''
         pid /run/nginx/nginx.pid;
         error_log ${cfg.logError};

@@ -1,5 +1,17 @@
 { lib, ... }:
 {
+  imports = [
+    (lib.mkRemovedOptionModule [
+      "programs"
+      "fuse"
+      "enable"
+    ] "The NixOS FUSE module is unavailable on NixBSD.")
+    (lib.mkAliasOptionModule
+      [ "services" "displayManager" "hiddenUsers" ]
+      [ "services" "xserver" "displayManager" "hiddenUsers" ]
+    )
+  ];
+
   options.systemd.packages = lib.mkOption {
     type = lib.types.listOf lib.types.package;
     default = [ ];
