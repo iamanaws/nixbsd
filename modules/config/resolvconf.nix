@@ -92,6 +92,11 @@ in
   };
 
   config = mkMerge [
+    (mkIf pkgs.stdenv.hostPlatform.isOpenBSD {
+      # libc uses these databases to resolve protocol and service names.
+      environment.etc.protocols.source = mkDefault "${config.openbsd.rc.package}/etc/protocols";
+      environment.etc.services.source = mkDefault "${config.openbsd.rc.package}/etc/services";
+    })
     {
       environment.etc."resolvconf.conf".text =
         if !cfg.enable then
